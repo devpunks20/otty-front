@@ -1,0 +1,59 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: otty-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://212.237.217.54:8100
+    depends_on:
+      - backend
+    stdin_open: true
+    tty: true
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: otty-backend
+    ports:
+      - "8100:8100"
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5438
+      - DB_USER=otty
+      - DB_PASSWORD=ottypass
+      - DB_NAME=otty_db
+      - SERVER_PORT=8100
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: otty-postgres
+    command: -p 5438
+    ports:
+      - "5438:5438"
+    environment:
+      - POSTGRES_USER=otty
+      - POSTGRES_PASSWORD=ottypass
+      - POSTGRES_DB=otty_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U otty -d otty_db -p 5438"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

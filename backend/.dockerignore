@@ -1,0 +1,20 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# Build
+main
+*.exe
+
+# Test
+*_test.go
+
+# Docs
+README.md
+docs/

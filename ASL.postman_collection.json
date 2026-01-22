@@ -1,0 +1,96 @@
+{
+	"info": {
+		"_postman_id": "665cc1fa-e568-4bad-8194-9cdf43a70430",
+		"name": "ASL",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "20818960"
+	},
+	"item": [
+		{
+			"name": "Categories",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://ottylearnasl.fun/api/categories",
+					"protocol": "https",
+					"host": [
+						"ottylearnasl",
+						"fun"
+					],
+					"path": [
+						"api",
+						"categories"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Words in category",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://ottylearnasl.fun/api/categories/1/words",
+					"protocol": "https",
+					"host": [
+						"ottylearnasl",
+						"fun"
+					],
+					"path": [
+						"api",
+						"categories",
+						"1",
+						"words"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Exercises word",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://ottylearnasl.fun/api/words/1/exercises",
+					"protocol": "https",
+					"host": [
+						"ottylearnasl",
+						"fun"
+					],
+					"path": [
+						"api",
+						"words",
+						"1",
+						"exercises"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Words with exercise in category",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://ottylearnasl.fun/api/categories/1/words-with-exercises",
+					"protocol": "https",
+					"host": [
+						"ottylearnasl",
+						"fun"
+					],
+					"path": [
+						"api",
+						"categories",
+						"1",
+						"words-with-exercises"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
