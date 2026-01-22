@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 	"time"
 
@@ -312,6 +313,9 @@ func CompleteWord(c echo.Context) error {
 		database.DB.Save(&stats)
 	}
 
+	// Update daily task progress for "signs"
+	UpdateDailyTaskProgress(user.ID, "signs", 1)
+
 	// Check if all words completed
 	categoryCompleted := false
 	if progress.WordsCompleted >= progress.WordsTotal && progress.WordsTotal > 0 {
@@ -324,6 +328,9 @@ func CompleteWord(c echo.Context) error {
 			stats.Stars += 20 // +20 bonus stars for completing category
 			database.DB.Save(&stats)
 		}
+
+		// Update daily task progress for "lesson"
+		UpdateDailyTaskProgress(user.ID, "lesson", 1)
 	}
 
 	if err := database.DB.Save(&progress).Error; err != nil {
@@ -344,4 +351,71 @@ func CompleteWord(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusOK, response)
+}
+
+// GetDailyTasks returns user's daily tasks (creates if not exists for today)
+func GetDailyTasks(c echo.Context) error {
+	user, ok := c.Get("user").(*models.User)
+	if !ok || user == nil {
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Not authenticated"})
+	}
+
+	today := time.Now().UTC().Truncate(24 * time.Hour)
+
+	var tasks []models.DailyTask
+	database.DB.Where("user_id = ? AND date = ?", user.ID, today).Find(&tasks)
+
+	// Create default tasks if none exist for today
+	if len(tasks) == 0 {
+		defaultTasks := []models.DailyTask{
+			{UserID: user.ID, TaskType: "lesson", Title: "Complete a lesson", Current: 0, Total: 1, Reward: 10, Date: today},
+			{UserID: user.ID, TaskType: "signs", Title: "Learn 5 new signs", Current: 0, Total: 5, Reward: 15, Date: today},
+			{UserID: user.ID, TaskType: "streak", Title: "Maintain your streak", Current: 0, Total: 1, Reward: 20, Date: today},
+		}
+
+		for i := range defaultTasks {
+			database.DB.Create(&defaultTasks[i])
+			tasks = append(tasks, defaultTasks[i])
+		}
+	}
+
+	return c.JSON(http.StatusOK, map[string]interface{}{
+		"tasks": tasks,
+	})
+}
+
+// UpdateDailyTaskProgress updates progress for a specific task type
+func UpdateDailyTaskProgress(userID uint, taskType string, increment int) {
+	today := time.Now().UTC().Truncate(24 * time.Hour)
+
+	log.Printf("UpdateDailyTaskProgress: userID=%d, taskType=%s, increment=%d, date=%s", userID, taskType, increment, today)
+
+	var task models.DailyTask
+	err := database.DB.Where("user_id = ? AND task_type = ? AND date = ?", userID, taskType, today).First(&task).Error
+	if err != nil {
+		log.Printf("UpdateDailyTaskProgress: Task not found for user %d, type %s", userID, taskType)
+		return // Task doesn't exist for today
+	}
+
+	if task.Completed {
+		log.Printf("UpdateDailyTaskProgress: Task already completed for user %d, type %s", userID, taskType)
+		return // Already completed
+	}
+
+	log.Printf("UpdateDailyTaskProgress: Updating task %d, current=%d, adding %d", task.ID, task.Current, increment)
+
+	task.Current += increment
+	if task.Current >= task.Total {
+		task.Current = task.Total
+		task.Completed = true
+
+		// Award stars for completing task
+		var stats models.UserStats
+		if err := database.DB.Where("user_id = ?", userID).First(&stats).Error; err == nil {
+			stats.Stars += task.Reward
+			database.DB.Save(&stats)
+		}
+	}
+
+	database.DB.Save(&task)
 }

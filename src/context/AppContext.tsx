@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import type { User, Category, DailyTask, ApiCategory } from '@/types';
 import type { CategoryProgressResponse } from '@/types/auth';
-import { getCategories, getCategoryProgress } from '@/services/api';
+import { getCategories, getCategoryProgress, getDailyTasks, getMe } from '@/services/api';
 import { getStoredUser, saveUser, markCategoryCompletedSync, StoredUser } from '@/services/auth';
 
 interface AppState {
@@ -22,6 +22,7 @@ interface AppContextType extends AppState {
   addStars: (amount: number) => void;
   addSigns: (amount: number) => void;
   refreshCategories: () => Promise<void>;
+  refreshDailyTasks: () => Promise<void>;
   completeCategory: (categoryId: number) => void;
 }
 
@@ -161,9 +162,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [isAuthenticated]);
 
+  const refreshDailyTasks = useCallback(async () => {
+    if (!isAuthenticated) return;
+    
+    try {
+      // First call /me to update streak on backend
+      await getMe().catch(() => {});
+      
+      // Then fetch daily tasks (now with updated streak)
+      const response = await getDailyTasks();
+      if (response.tasks) {
+        setDailyTasks(response.tasks);
+      }
+    } catch (err) {
+      console.error('Failed to fetch daily tasks:', err);
+      // Keep default tasks on error
+    }
+  }, [isAuthenticated]);
+
   useEffect(() => {
     refreshCategories();
-  }, [refreshCategories]);
+    refreshDailyTasks();
+  }, [refreshCategories, refreshDailyTasks]);
 
   const updateStreak = (streak: number) => {
     const newUser = {
@@ -221,6 +241,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addStars,
         addSigns,
         refreshCategories,
+        refreshDailyTasks,
         completeCategory,
       }}
     >

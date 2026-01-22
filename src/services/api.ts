@@ -184,3 +184,16 @@ export async function completeWord(categoryId: number): Promise<CategoryProgress
     body: JSON.stringify({ category_id: categoryId }),
   });
 }
+
+// ============= Daily Tasks API =============
+
+import type { DailyTask } from '@/types/api';
+
+export interface DailyTasksResponse {
+  tasks: DailyTask[];
+}
+
+// Get daily tasks
+export async function getDailyTasks(): Promise<DailyTasksResponse> {
+  return fetchAuthApi<DailyTasksResponse>('/user/daily-tasks');
+}

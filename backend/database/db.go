@@ -54,6 +54,7 @@ func Migrate() error {
 		&models.User{},
 		&models.UserStats{},
 		&models.UserProgress{},
+		&models.DailyTask{},
 		&models.Session{},
 	)
 	if err != nil {

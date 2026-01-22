@@ -71,7 +71,7 @@ export function Modal({
         {showClose && (
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 active:scale-95 text-2xl transition-transform"
+            className="absolute top-2 right-2 w-10 h-10 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 active:scale-95 text-2xl transition-all"
           >
             ×
           </button>

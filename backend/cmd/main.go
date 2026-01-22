@@ -94,6 +94,9 @@ func main() {
 	user.POST("/category-progress/start", handlers.StartCategory)
 	user.POST("/category-progress/word", handlers.CompleteWord)
 
+	// Daily tasks routes (protected)
+	user.GET("/daily-tasks", handlers.GetDailyTasks)
+
 	// Graceful shutdown
 	go func() {
 		quit := make(chan os.Signal, 1)

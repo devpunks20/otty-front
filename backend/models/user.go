@@ -46,6 +46,21 @@ type UserProgress struct {
 	UpdatedAt      time.Time  `json:"updated_at"`
 }
 
+// DailyTask represents a daily task for gamification
+type DailyTask struct {
+	ID        uint      `gorm:"primaryKey" json:"id"`
+	UserID    uint      `gorm:"index;not null" json:"user_id"`
+	TaskType  string    `gorm:"not null" json:"task_type"` // lesson, signs, streak
+	Title     string    `gorm:"not null" json:"title"`
+	Current   int       `gorm:"default:0" json:"current"`
+	Total     int       `gorm:"not null" json:"total"`
+	Reward    int       `gorm:"default:0" json:"reward"`
+	Completed bool      `gorm:"default:false" json:"completed"`
+	Date      time.Time `gorm:"index;not null" json:"date"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
 // CategoryProgressResponse for API responses with calculated progress
 type CategoryProgressResponse struct {
 	CategoryID     int        `json:"category_id"`

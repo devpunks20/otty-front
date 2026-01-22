@@ -5,7 +5,7 @@ interface TaskCardProps {
 }
 
 export function TaskCard({ task }: TaskCardProps) {
-  const progressPercent = task.target > 0 ? (task.current / task.target) * 100 : 0;
+  const progressPercent = task.total > 0 ? (task.current / task.total) * 100 : 0;
   const hasMultilineTitle = task.title.length > 30;
 
   return (
@@ -42,11 +42,11 @@ export function TaskCard({ task }: TaskCardProps) {
             maxWidth: '468px',
             height: '26px',
             borderRadius: '1147px',
-            backgroundColor: task.isCompleted ? '#58CC02' : '#E5E5E5'
+            backgroundColor: task.completed ? '#58CC02' : '#E5E5E5'
           }}
         >
           {/* Filled portion */}
-          {!task.isCompleted && progressPercent > 0 && (
+          {!task.completed && progressPercent > 0 && (
             <div
               className="absolute top-0 left-0 h-full"
               style={{ 
@@ -66,14 +66,14 @@ export function TaskCard({ task }: TaskCardProps) {
               color: 'rgba(0, 0, 0, 0.37)'
             }}
           >
-            {task.current}/{task.target}
+            {task.current}/{task.total}
           </span>
         </div>
       </div>
 
       {/* Reward / Checkmark */}
       <div className="flex items-center ml-4">
-        {task.isCompleted ? (
+        {task.completed ? (
           <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
             <path 
               d="M6 18L14 26L30 10" 

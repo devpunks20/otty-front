@@ -201,13 +201,17 @@ func updateStreak(userID uint) {
 			stats.BestStreak = stats.Streak
 		}
 		database.DB.Save(&stats)
+		// Update streak daily task
+		UpdateDailyTaskProgress(userID, "streak", 1)
 		return
 	}
 
 	lastActive := stats.LastActiveDate.Truncate(24 * time.Hour)
 
-	// Already active today - no change needed
+	// Already active today - still update streak task but don't change streak count
 	if lastActive.Equal(today) {
+		// Update streak daily task (user is maintaining their streak)
+		UpdateDailyTaskProgress(userID, "streak", 1)
 		return
 	}
 
@@ -226,6 +230,9 @@ func updateStreak(userID uint) {
 
 	stats.LastActiveDate = &today
 	database.DB.Save(&stats)
+
+	// Update streak daily task (user maintained their streak by logging in)
+	UpdateDailyTaskProgress(userID, "streak", 1)
 }
 
 // Helper functions
